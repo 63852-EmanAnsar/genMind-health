@@ -2,8 +2,9 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-// Database file path
-const dbPath = path.join(__dirname, '../database/genmind.db');
+// Database file path (Fixed)
+// db.js khud database folder ke andar hai, isliye seedha file ka naam likhna hai
+const dbPath = path.join(__dirname, 'genmind.db');
 
 // Create SQLite database connection
 const db = new sqlite3.Database(dbPath, (err) => {
@@ -81,5 +82,10 @@ const database = {
     }
 };
 
-// Export database methods using CommonJS
-module.exports = database;
+// Export database methods using CommonJS (Fixed to match controllers)
+module.exports = { 
+    run: database.run, 
+    get: database.get, 
+    all: database.all, 
+    close: database.close 
+};
