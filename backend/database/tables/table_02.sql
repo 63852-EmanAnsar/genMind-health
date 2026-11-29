@@ -7,7 +7,7 @@ CREATE TABLE Sleep_Records (
     -- FOREIGN KEY: References the User table.
     -- ON DELETE CASCADE: Deletes sleep records when the user is deleted.
     user_id INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
 
     -- NOT NULL: Sleep date is required.
     sleep_date DATE NOT NULL,

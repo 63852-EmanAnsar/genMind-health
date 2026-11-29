@@ -1,4 +1,4 @@
-CREATE TABLE User (
+CREATE TABLE Users (
     -- PRIMARY KEY: Uniquely identifies each user.
     -- AUTOINCREMENT: Automatically generates a new user ID.
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
