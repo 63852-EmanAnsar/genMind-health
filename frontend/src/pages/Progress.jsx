@@ -91,12 +91,12 @@ const getSteps = (summary) => {
   const text = getSummaryText(summary);
 
   const match = text.match(
-    /(?:walked|steps?[:\s]+)([\d,]+)\s*steps?/i
+    /(?:walked\s+([\d,]+)\s*steps?|steps?\s*[:=]\s*([\d,]+))/i
   );
 
   if (!match) return 0;
 
-  return Number(match[1].replace(/,/g, "")) || 0;
+  return Number((match[1] || match[2]).replace(/,/g, "")) || 0;
 };
 
 export default function Progress() {
@@ -144,6 +144,7 @@ export default function Progress() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.response?.data?.error ||
           "Unable to load your progress. Please try again."
       );
     } finally {
@@ -157,6 +158,9 @@ export default function Progress() {
 
   // Generate today's AI summary
   const handleGenerateSummary = async () => {
+    // Prevent duplicate summary generation
+    if (generating) return;
+
     setGenerating(true);
     setError("");
     setMessage("");
@@ -172,6 +176,7 @@ export default function Progress() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.response?.data?.error ||
           "Unable to generate your summary. Please try again."
       );
     } finally {

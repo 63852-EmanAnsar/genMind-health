@@ -29,11 +29,26 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Prevent multiple submissions
+    if (loading) return;
+
+    // Validate empty and whitespace-only fields
+    if (!formData.email.trim() || !formData.password.trim()) {
+      setError("Email and password cannot be empty.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
       const data = await loginUser(formData);
+
+      // Validate API response
+      if (!data?.token || !data?.user) {
+        setError("Invalid server response. Please try again.");
+        return;
+      }
 
       // Save JWT token and user information
       localStorage.setItem("token", data.token);
@@ -44,8 +59,8 @@ export default function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Invalid email or password. Please try again."
+          err.response?.data?.error ||
+          "Invalid email or password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -57,12 +72,10 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
-
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
 
         {/* Header */}
         <div className="mb-8 text-center">
-
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2c7a7b]/10">
             <LogIn size={28} className="text-[#2c7a7b]" />
           </div>
@@ -74,7 +87,6 @@ export default function Login() {
           <p className="mt-2 text-sm text-gray-500">
             Login to continue your wellness journey.
           </p>
-
         </div>
 
         {/* Login Form */}
@@ -145,12 +157,10 @@ export default function Login() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
         {/* Register Link */}
         <div className="mt-7 border-t border-gray-100 pt-5 text-center">
-
           <p className="text-sm text-gray-500">
             Don't have an account?{" "}
             <Link
@@ -160,7 +170,6 @@ export default function Login() {
               Register
             </Link>
           </p>
-
         </div>
 
         {/* Footer */}

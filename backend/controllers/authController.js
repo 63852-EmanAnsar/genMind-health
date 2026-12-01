@@ -26,7 +26,7 @@ const registerUser = async (req, res) => {
             return res.status(400).json({ error: 'Please enter a valid email address.' });
         }
 
-        if (typeof password !== 'string' || password.length < 6) {
+        if (typeof password !== 'string' || password.length < 6 || !password.trim()) {
             return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
         }
 
@@ -65,7 +65,7 @@ const registerUser = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Registration Error:', error.message);
+        console.error('Registration Error:', error);
         return res.status(500).json({ error: 'Internal server error' });
     }
 };
@@ -75,7 +75,7 @@ const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        if (!email || !password) {
+        if (!email || !password || (typeof password === 'string' && !password.trim())) {
             return res.status(400).json({ error: 'Email and password are required' });
         }
 
@@ -127,7 +127,7 @@ const loginUser = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Login Error:', error.message);
+        console.error('Login Error:', error);
         return res.status(500).json({ error: 'Internal server error' });
     }
 };

@@ -6,7 +6,6 @@ import {
   Footprints,
   Dumbbell,
   Save,
-  Activity,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -88,12 +87,29 @@ export default function TrackWellness() {
   };
 
   const handleTabChange = (tab) => {
+    if (loading) return;
+
     setActiveTab(tab);
     setMessage("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    // Prevent duplicate submissions
+    if (loading) return;
+
+    // Validate activity and exercise types
+    if (
+      (activeTab === "activity" &&
+        !currentForm.activity_type.trim()) ||
+      (activeTab === "exercise" &&
+        !currentForm.exercise_type.trim())
+    ) {
+      setMessage("Activity and exercise types cannot be empty.");
+      setMessageType("error");
+      return;
+    }
 
     setLoading(true);
     setMessage("");
@@ -284,12 +300,13 @@ export default function TrackWellness() {
               <button
                 key={tab.id}
                 type="button"
+                disabled={loading}
                 onClick={() => handleTabChange(tab.id)}
                 className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition ${
                   selected
                     ? "bg-teal-600 text-white shadow-sm"
                     : "text-slate-500 hover:bg-slate-50 hover:text-teal-700"
-                }`}
+                } disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 <Icon size={18} />
                 {tab.label}

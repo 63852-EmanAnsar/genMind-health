@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { UserPlus, User, Mail, Lock, Calendar, Users } from "lucide-react";
 import { registerUser } from "../services/api";
@@ -7,7 +8,7 @@ export default function Registration() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    name: "", // ✅ Changed from full_name to name
+    name: "",
     email: "",
     password: "",
     age: "",
@@ -17,6 +18,18 @@ export default function Registration() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Store navigation timer
+  const navigationTimer = useRef(null);
+
+  // Clear timer when component unmounts
+  useEffect(() => {
+    return () => {
+      if (navigationTimer.current) {
+        clearTimeout(navigationTimer.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,6 +45,21 @@ export default function Registration() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Fix 1: Prevent multiple submissions
+    if (loading) return;
+
+    // Fix 2: Validate whitespace-only name
+    if (!formData.name.trim()) {
+      setError("Name cannot be empty.");
+      return;
+    }
+
+    // Fix 3: Validate whitespace-only password
+    if (!formData.password.trim()) {
+      setError("Password cannot contain only spaces.");
+      return;
+    }
+
     setLoading(true);
     setError("");
     setSuccess("");
@@ -46,9 +74,11 @@ export default function Registration() {
 
       setSuccess("Registered! Please login.");
 
-      setTimeout(() => {
+      // Fix 4: Store timer so it can be cleared
+      navigationTimer.current = setTimeout(() => {
         navigate("/login");
       }, 1500);
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -65,12 +95,10 @@ export default function Registration() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
-
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
 
         {/* Header */}
         <div className="mb-7 text-center">
-
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2c7a7b]/10">
             <UserPlus size={28} className="text-[#2c7a7b]" />
           </div>
@@ -82,7 +110,6 @@ export default function Registration() {
           <p className="mt-2 text-sm text-gray-500">
             Join GenMind Health and start your wellness journey.
           </p>
-
         </div>
 
         {/* Registration Form */}
@@ -102,8 +129,8 @@ export default function Registration() {
 
               <input
                 type="text"
-                name="name" // ✅ Changed from full_name to name
-                value={formData.name} // ✅ Changed from formData.full_name to formData.name
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter your full name"
                 className={inputClass}
@@ -241,7 +268,6 @@ export default function Registration() {
 
         {/* Login Link */}
         <div className="mt-6 border-t border-gray-100 pt-5 text-center">
-
           <p className="text-sm text-gray-500">
             Already have an account?{" "}
             <Link
@@ -251,7 +277,6 @@ export default function Registration() {
               Login
             </Link>
           </p>
-
         </div>
 
         {/* Footer */}
